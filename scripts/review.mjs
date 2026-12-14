@@ -50,6 +50,9 @@ async function go(s) {
   await p.locator('.tear').waitFor({ state: 'detached' })
 }
 await p.goto(base)
+await wait(7100)
+assert.equal(await p.locator('.cover .blueprint').count(), 0)
+await shot('cover-7s')
 await time(9.5)
 await wait(380)
 await shot('cover-zh')
@@ -62,7 +65,8 @@ assert.equal(await p.locator('html').getAttribute('lang'), 'en')
 await click('.postmark')
 await wait(365)
 for (const t of [
-  0.16, 0.4, 0.75, 0.92, 1.09, 1.17, 1.25, 1.34, 1.42, 1.58, 1.8, 2.17, 3.5, 5.2, 6.8, 8.2, 9.5,
+  0.16, 0.4, 0.67, 0.75, 0.84, 0.92, 1, 1.09, 1.17, 1.25, 1.34, 1.42, 1.58, 1.75, 3.5, 5.2, 6.8, 8.2,
+  9.5,
 ]) {
   await time(t)
   await shot('frame-' + t)
@@ -88,6 +92,7 @@ await shot('point')
 await go('.strips button:nth-child(1)')
 await shot('about', true)
 await go('.masthead nav button:nth-child(2)')
+await p.locator('.history .blueprint').waitFor()
 await shot('svp', true)
 await click('.indices button:nth-child(2)')
 await wait(410)
@@ -106,7 +111,8 @@ for (let i = 3; i <= 6; i++) {
 await go('.masthead nav button:nth-child(3)')
 await shot('projects', true)
 await go('.masthead nav button:nth-child(4)')
-await shot('contact', true)
+await p.locator('.postage > img.cut[src$="avatar-stamp.jpg"]').waitFor()
+await shot('contact-avatar', true)
 for (let i = 0; i < 3; i++) {
   const button = p.locator('.address button').nth(i)
   await button.click()

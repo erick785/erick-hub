@@ -676,16 +676,6 @@ body,
 .leaf:has(.scrub) .stamps {
   position: fixed;
 }
-.feature {
-  width: 436em;
-  top: 38em;
-  left: 512em;
-  z-index: 31;
-  pointer-events: none;
-}
-.feature .blueprint {
-  font-size: 13.7em;
-}
 .controls {
   font: 600 clamp(12px, 1.04vw, 17px) var(--mono);
   position: absolute;
@@ -711,26 +701,6 @@ body,
   mix-blend-mode: normal;
 }
 @media (max-aspect-ratio: 1/1), (max-width: 700px) and (orientation: portrait) {
-  .feature {
-    width: 583em;
-    left: 394em;
-    top: 50em;
-    z-index: 31;
-  }
-  .feature .blueprint {
-    font-size: 23em;
-  }
-  .feature .pipeline,
-  .feature .rebate,
-  .feature img {
-    display: none;
-  }
-  .feature .flow {
-    font-size: 0.78em;
-  }
-  .feature .blueprint figcaption {
-    font-size: 2em;
-  }
   .controls {
     bottom: 1.2%;
     right: auto;
@@ -761,13 +731,6 @@ body,
 }
 .tear * {
   animation: none !important;
-}
-.feature .blueprint figcaption {
-  font-size: 2.5em;
-}
-.feature .blueprint .tape {
-  height: 7%;
-  top: -4%;
 }
 .tear > .grip {
   position: absolute;

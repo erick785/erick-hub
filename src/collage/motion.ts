@@ -131,13 +131,6 @@ export function pose(
     const tap = !still && [2, 6].includes((f - cue.hand) % 16)
     burst('hand', cue.hand, 10, `rotate(${tap ? 6 : 11}deg) translateX(${tap ? 15 : 0}em)`)
   }
-  const feature = aim < 0 && opening > 0 && frame < cue.peel + 4
-  const plan = piece('feature')
-  plan.style.transform = !feature
-    ? 'scale(0)'
-    : frame < cue.peel
-      ? slap(plan, frame - cue.feature) + jitter(21)
-      : `translate(-${(frame - cue.peel + 1) ** 2 * 10}%, -10%) rotate(-16deg)`
 }
 export function hinge(age: number) {
   return age < 0 ? 0 : ([0.62, 1.28, 0.91, 1.07, 0.985][age] ?? 1)

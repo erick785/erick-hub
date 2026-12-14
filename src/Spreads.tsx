@@ -54,7 +54,7 @@ function About() {
   )
 }
 
-export function Plan() {
+function Plan() {
   const t = useCopy()
   return (
     <figure className="blueprint paper">
@@ -243,7 +243,12 @@ function Contact() {
       </div>
       <div className="address">
         <div className="postage">
-          <Cut id="earth-globe" />
+          <img
+            className="cut"
+            src="./assets/collage/avatar-stamp.jpg"
+            alt={t('陶瓷人脸瓶头像', 'Ceramic face vase avatar')}
+            draggable={false}
+          />
           <b>ERICK YAN</b>
         </div>
         <span className="seal">★ 785 ★</span>

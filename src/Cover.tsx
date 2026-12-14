@@ -1,6 +1,5 @@
 import { flushSync } from 'react-dom'
 import { useSequence } from './collage/useSequence'
-import { Plan } from './Spreads'
 import { sound } from './collage/audio'
 import { Cut, pic, sections, useCopy, useTitles, type Navigate } from './shared'
 
@@ -47,9 +46,6 @@ export function Cover({ go }: { go: Navigate }) {
               >
                 <Cut id="portrait-lid" />
               </button>
-            </div>
-            <div className="feature" aria-hidden="true">
-              <Plan />
             </div>
             <div className="nameplate">
               <h1 className="paper">

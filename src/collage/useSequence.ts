@@ -91,8 +91,7 @@ export function useSequence() {
   }, [])
   function toggle() {
     sound('pop')
-    if (frame.current < cue.hand + 6 || (frame.current < cue.hold && frame.current >= cue.feature))
-      frame.current = cue.hold
+    if (frame.current < cue.hand + 6) frame.current = cue.hold
     if (mode !== 'pause') play(reduced.matches ? 'pause' : 'once')
     flip({ open: !lid.open, start: performance.now() })
   }

@@ -639,6 +639,8 @@ dialog::backdrop {
   rotate: -5deg;
 }
 .postage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   position: absolute;
   right: 0;
   top: -3%;
@@ -654,7 +656,24 @@ dialog::backdrop {
   mask-composite: intersect;
 }
 .postage img {
-  background: var(--blue);
+  grid-area: 1/1;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: 50% 100%;
+  /* The face is in the bottom half of the original portrait. Zoom from the
+     lower edge and trim back to exactly the square inside the perforations. */
+  transform-origin: bottom center;
+  scale: 1.25;
+  clip-path: inset(20% 10% 0);
+  filter: contrast(1.06) sepia(0.07);
+}
+.postage::after {
+  content: '';
+  grid-area: 1/1;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(#27170626 0.5px, transparent 0.9px) 0 0/2.6px 2.6px;
 }
 .postage b {
   display: block;
