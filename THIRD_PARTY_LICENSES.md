@@ -39,3 +39,16 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Recorded sound effects and music
+
+The four supplied 48 kHz mono recordings come from [mg-styles-15, demo 06-collage](https://github.com/Vincentwei1021/mg-styles-15/tree/main/demos/06-collage/assets/sfx). The upstream [audio.py](https://github.com/Vincentwei1021/mg-styles-15/blob/main/demos/06-collage/audio.py) identifies these as public-domain field recordings from Wikimedia Commons. The onset times follow that cue sheet. The MIT notice above applies to the upstream code.
+
+| Recording | Onsets in seconds | Local derivatives in `public/assets/audio/` |
+| --- | --- | --- |
+| pages.wav | 13.84, 25.97, 23.28 | slap-1.mp3, slap-2.mp3, slap-3.mp3 |
+| tape.wav | 9.09, 2.99 | tear-pinch.mp3, tear-rip.mp3 |
+| scissors.wav | 1.02 | snip.mp3 |
+| crumple.wav | 2.89 | crumple.mp3 |
+
+`scripts/score.py` slices, filters, fades and normalizes the supplied recordings and encodes them with FFmpeg. The stamp combines a page hit with synthesized impacts. The script also generates the original eight-bar instrumental `bgm-lofi-90bpm.mp3` from synthesized piano, bass, drums, and simulated vinyl noise, using the 90 BPM F major direction of the upstream demo. No external music recording is embedded.

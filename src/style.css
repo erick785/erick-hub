@@ -109,8 +109,7 @@ body,
   border-block: 1px solid #fff7de;
   box-shadow: inset 0 1px 4px #94774844;
 }
-.stamp,
-.postmark {
+.stamp {
   font-family: var(--mast);
   color: var(--red);
   border: 0.085em solid currentColor;
@@ -372,7 +371,8 @@ body,
   position: absolute;
   left: -0.68em;
   top: -0.92em;
-  font-size: 56em;
+  font-size: 48em;
+  touch-action: manipulation;
   rotate: -11deg;
   opacity: 0.88;
 }
@@ -387,38 +387,63 @@ body,
   font-size: min(0.0744vw, 0.1376svh);
 }
 .postmark {
-  display: grid;
-  place-items: center;
   position: relative;
-  width: 140em;
-  height: 140em;
-  rotate: 12deg;
-  border: 7em double currentColor;
-  color: #413020;
-  border-radius: 100%;
-  opacity: 0.9;
-}
-.postmark:before {
-  content: '';
-  position: absolute;
-  inset: 13%;
-  border: 2em solid;
+  width: 144em;
+  aspect-ratio: 1;
+  rotate: 9deg;
+  color: #392515;
+  mix-blend-mode: multiply;
   border-radius: 50%;
-}
-.postmark span {
-  font: 600 31em/1.2 var(--mono);
-  width: 98%;
-  border-block: 2px solid;
-  background: #c7a583;
-  z-index: 1;
+  touch-action: manipulation;
 }
 .postmark svg {
+  display: block;
+  width: 100%;
+  pointer-events: none;
+  mask-image: url(/assets/collage/wear.png);
+}
+.postmark .language {
+  font: 46px/1 var(--mast);
+}
+.postmark .language:lang(zh-CN) {
+  font: 900 41px/1 var(--serif);
+}
+.postmark .waves {
   position: absolute;
-  width: 95%;
-  left: 82%;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
+  width: 42%;
+  left: 98%;
+  top: 30%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .postmark {
+    transition:
+      translate 0.167s steps(2),
+      rotate 0.167s steps(2);
+  }
+  .stamps .postmark:hover {
+    translate: 0 -2px;
+    rotate: 7deg;
+  }
+  .postmark svg {
+    animation: impression 0.416667s steps(1);
+  }
+}
+@keyframes impression {
+  0% {
+    transform: translateY(-4%) scale(1.05);
+  }
+  20% {
+    transform: translateY(3%) scale(1.03, 0.89);
+  }
+  40% {
+    transform: scale(0.97, 1.04);
+  }
+  60% {
+    transform: rotate(-1deg);
+  }
+  80% {
+    transform: rotate(0.6deg);
+  }
 }
 .sound {
   font: 600 max(12px, 14em)/1.35 var(--mono);
@@ -426,7 +451,7 @@ body,
   border-width: 2px;
   padding: 0.05em 0.45em;
 }
-.stamps button:hover {
+.stamps .mix button:hover {
   rotate: 0deg;
   color: #912315;
 }
@@ -502,9 +527,6 @@ body,
 }
 .press {
   filter: drop-shadow(1px 3px 1px #31150070);
-}
-.postmark {
-  mask: none;
 }
 @media (max-aspect-ratio: 13/10) {
   .stage {
@@ -654,10 +676,8 @@ body,
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .stamps .postmark,
   .address .stamp,
-  dialog[open],
-  .story {
+  dialog[open] {
     animation: slap 0.33s steps(4);
   }
   .strips button[data-selected='true'] {
@@ -738,4 +758,196 @@ body,
   left: 0;
   width: clamp(114px, 16vw, 260px);
   transform-origin: 95% 12%;
+}
+
+.mix {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.music {
+  font: 600 max(11px, 13em)/1.35 var(--mono);
+  padding: 0.08em 0.32em;
+  white-space: nowrap;
+  border-width: 2px;
+  rotate: 4deg;
+}
+.music[aria-pressed='false'] {
+  text-decoration: line-through;
+  color: var(--ink);
+}
+.sound {
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  .mix {
+    flex-direction: column;
+  }
+  .caption span:lang(en) {
+    font-size: 21em;
+  }
+}
+@media (max-width: 370px) {
+  .inside + .stamps .mix {
+    gap: 3px;
+  }
+  .inside + .stamps .mix button {
+    font-size: 10px;
+  }
+}
+.stamps .sound[aria-pressed='true']:hover {
+  color: var(--cream);
+}
+
+.mix {
+  position: relative;
+}
+.record {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  translate: -50%;
+  font: 600 clamp(8px, 0.63vw, 11px) var(--mono);
+  white-space: nowrap;
+  color: #4c2d19;
+  letter-spacing: 0.04em;
+  border-block: 1px solid;
+  padding-block: 0.12em;
+}
+.record:before {
+  content: '';
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: middle;
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 10%, var(--red) 12% 29%, var(--ink) 30%);
+  margin-right: 0.5em;
+}
+.inside + .stamps .record {
+  display: none;
+}
+.nonce {
+  position: absolute;
+  bottom: 4%;
+  left: 5%;
+  font: 600 0.76cqw var(--mono);
+  opacity: 0.68;
+  rotate: -2deg;
+}
+.genesis {
+  position: absolute;
+  pointer-events: none;
+  white-space: nowrap;
+  --stock: #ead9b8;
+  padding: 0.34em 0.75em;
+  opacity: 0.95;
+  color: #493521db;
+  font:
+    10.6em/1.1 'Times New Roman',
+    serif;
+  letter-spacing: 0.01em;
+}
+.genesis span {
+  display: block;
+  padding: 0.15em 0;
+  border-block: 1px solid;
+}
+.genesis b {
+  font-size: 1.15em;
+}
+.press .genesis {
+  z-index: 1;
+  rotate: -90deg;
+  transform-origin: left top;
+  left: -2%;
+  top: 73%;
+}
+@media (max-aspect-ratio: 1/1), (max-width: 700px) and (orientation: portrait) {
+  .nonce {
+    top: 49.5%;
+    bottom: auto;
+    left: 62%;
+    font-size: 1.85cqw;
+  }
+  .press .genesis {
+    left: 0;
+    top: 74%;
+    font-size: 11em;
+  }
+  .stamps {
+    right: 8.5%;
+  }
+}
+@media (max-width: 1100px), (max-height: 690px) {
+  .record {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .stamps .postmark .waves {
+    width: 34%;
+  }
+  .stamps {
+    right: 8.7%;
+  }
+  .mix:has(.music) {
+    gap: 3px;
+  }
+  .mix button {
+    background: var(--cream);
+    mix-blend-mode: normal;
+  }
+}
+.pizzaDay {
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.pizzaDay .stamp {
+  rotate: -11deg;
+  font-size: min(8vw, 12svh);
+  background: var(--cream) var(--kraft) center/cover;
+  background-blend-mode: soft-light;
+  mix-blend-mode: normal;
+  border-style: double;
+  border-width: 0.12em;
+  padding: 0.1em 0.22em;
+}
+.pizzaDay svg {
+  position: absolute;
+  width: clamp(24px, 4.2vw, 76px);
+  top: -12%;
+  filter: drop-shadow(2px 4px 2px #2b0b0180);
+}
+@keyframes tumble {
+  from {
+    transform: translate(-4vw, 0) rotate(-45deg);
+  }
+  to {
+    transform: translate(3vw, 130svh) rotate(445deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pizzaDay svg {
+    animation: tumble 1.5s steps(18) forwards;
+  }
+  .pizzaDay svg:nth-child(odd) {
+    animation-name: counterSpin;
+  }
+  .pizzaDay .stamp {
+    animation: slap 0.33333s 0.08333s steps(4) backwards;
+  }
+}
+@keyframes counterSpin {
+  from {
+    transform: translate(2vw, 0) rotate(20deg);
+  }
+  to {
+    transform: translate(-2vw, 130svh) rotate(-450deg);
+  }
 }

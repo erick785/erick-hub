@@ -1,10 +1,13 @@
+import { Genesis, useTripleClick } from './Imprints'
+import { coverLine } from './profile'
 import { flushSync } from 'react-dom'
 import { useSequence } from './collage/useSequence'
 import { sound } from './collage/audio'
 import { Cut, pic, sections, useCopy, useTitles, type Navigate } from './shared'
 
-export function Cover({ go }: { go: Navigate }) {
+export function Cover({ go, celebrate }: { go: Navigate; celebrate: () => void }) {
   const t = useCopy()
+  const countIssue = useTripleClick(celebrate)
   const titles = useTitles()
   const { stage, mode, point, select, toggle, open, aim } = useSequence()
   return (
@@ -16,6 +19,7 @@ export function Cover({ go }: { go: Navigate }) {
               <div className="cut" />
               <div className="cut" />
               <div className="cut" />
+              <Genesis />
               <i className="tape" />
               <i className="tape" />
             </div>
@@ -52,7 +56,9 @@ export function Cover({ go }: { go: Navigate }) {
                 <span>ERICK YAN</span>
               </h1>
               <i className="tape" />
-              <div className="stamp issue">N°01</div>
+              <button className="stamp issue" onClick={countIssue}>
+                N°785
+              </button>
               <p className="paper">{t('区块链工程师', 'WEB3 ENGINEER')} · GO / RUST / SOLIDITY</p>
             </div>
           </div>
@@ -63,7 +69,7 @@ export function Cover({ go }: { go: Navigate }) {
                 data-selected={aim === i}
                 onPointerEnter={() => {
                   point(i)
-                  sound('tick')
+                  sound('tap')
                 }}
                 onPointerDown={() => point(i)}
                 onPointerLeave={(e) => {
@@ -87,8 +93,9 @@ export function Cover({ go }: { go: Navigate }) {
             ))}
           </nav>
           <div className="caption paper">
-            <span>{t('十载链上剪报 · 跨链桥与永续订单簿', '10 YEARS ON-CHAIN')} · SVPChain / AEON</span>
+            <span>{t(...coverLine)}</span>
           </div>
+          <small className="nonce">NONCE 2083236893 · 0x785</small>
           <div className="controls">
             <button
               onClick={() => select(mode === 'pause' ? 'once' : 'pause')}

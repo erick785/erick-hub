@@ -4,6 +4,7 @@ import { readFile, readdir } from 'node:fs/promises'
 
 const assets = await readdir('dist/assets/clippings')
 assert.deepEqual(assets, ['aeon-pay.jpg'])
+assert.deepEqual((await readdir('dist/assets/pardon-my-paws')).sort(), ['cover.webp', 'game.webp'])
 const files = await readdir('dist', { recursive: true })
 for (const file of files.filter((f) => /\.(html|js|css|txt)$/.test(f))) {
   const body = await readFile('dist/' + file, 'utf8')
@@ -65,7 +66,7 @@ for (let i of [2, 4, 1, 3]) {
   await click('#root .leaf .masthead nav button:nth-child(' + i + ')')
 }
 await page.locator('.tear').waitFor({ state: 'detached' })
-assert.equal(await page.locator('.studies').count(), 1)
+assert.equal(await page.locator('.game').count(), 1)
 await page.goBack()
 await page.locator('.tear').waitFor({ state: 'detached' })
 assert.equal(await page.locator('.profile').count(), 1)
@@ -81,6 +82,7 @@ for (const [width, height] of [
   [320, 568],
   [390, 844],
   [430, 932],
+  [760, 900],
   [768, 1024],
   [1024, 768],
   [1440, 900],
@@ -91,7 +93,11 @@ for (const [width, height] of [
     await click('.postmark')
     const inspect = async () => {
       const failed = await page.evaluate(() => {
-        const targets = [...document.querySelectorAll('button, h1 span, h2,h3,.caption span,.notes p')]
+        const targets = [
+          ...document.querySelectorAll(
+            'button, h1 span, h2,h3,.caption span,.notes p,.postmark .waves,.nonce,.avion',
+          ),
+        ]
         return targets
           .filter((e) => {
             const r = e.getBoundingClientRect()

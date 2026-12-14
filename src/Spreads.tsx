@@ -1,54 +1,105 @@
+import { Genesis } from './Imprints'
 import { sound } from './collage/audio'
 import { useEffect, useRef, useState } from 'react'
-import { roles, skills, studies } from './profile'
+import { roles, skills, prints, tagline } from './profile'
 import { Cut, sections, useCopy, useTitles, type Page, type Navigate } from './shared'
 import './spreads.css'
 
+function Backdrop() {
+  return (
+    <div aria-hidden="true" className="backdrop">
+      <Cut id="news-scrap" />
+      <i />
+      <i />
+      <i />
+    </div>
+  )
+}
+
 function About() {
   const t = useCopy()
+  const [open, flip] = useState(false)
+  const [picked, setPicked] = useState(0)
+  const [hover, setHover] = useState<number | null>(null)
+  const active = hover ?? picked
   return (
     <div className="profile">
-      <article className="column paper">
-        <h2>
-          {t('人物专栏', 'PROFILE')} <span>2016 — 2026</span>
-        </h2>
-        <div className="byline">ERICK YAN</div>
-        <strong className="stamp">{t('十年区块链研发', '10 YEARS ON-CHAIN')}</strong>
-        <div className="author">
-          <Cut id="btc-emblem" />
-          <Cut id="portrait-open" />
-          <Cut id="portrait-lid" />
-        </div>
-        <p>
-          {t(
-            '我用 Go、Rust 和 Solidity 开发区块链核心系统。从公链与联盟链内核，到 NFT 市场和 AA 钱包，我的工作一直围绕同一个问题展开。',
-            'I build blockchain infrastructure in Go, Rust and Solidity. From chain internals to NFT markets and smart wallets, my work keeps coming back to one question.',
-          )}
-        </p>
-        <h3>{t('一笔交易走到了哪一步？', 'Where is the transaction now?')}</h3>
-        <p>
-          {t(
-            '在 Web3 支付与 Solana、EVM 交易聚合中，我沿着链上事件追踪订单。最近在 SVPChain，我负责跨链桥和永续订单簿 DEX 的后端与合约开发。',
-            'In Web3 payments and swap routing across Solana and EVM, I traced orders through on-chain events. Most recently I worked on backend services and contracts for the SVPChain bridge and perpetual order book DEX.',
-          )}
-        </p>
-        <footer>
-          2011–2015　{t('燕山大学里仁学院 · 本科', 'Yanshan University Liren College · B.S.')}
-        </footer>
-        <i className="tape" />
-      </article>
-      <section className="skills">
-        <h2 className="paper">{t('核心技能', 'TOOLKIT')}</h2>
-        <Cut id="manicule-hand" />
-        <dl>
-          {skills.map(([name, list], i) => (
-            <div className="paper" key={i}>
-              <dt>{t(...name)}</dt>
-              <dd>{t(...list)}</dd>
-              <i className="tape" />
+      <article className="bio">
+        <div className="bioArt">
+          <Backdrop />
+          <Genesis />
+          {['btc', 'eth', 'sol', 'atom', 'ton'].map((chain, i) => (
+            <div key={chain} className={'token drop ' + chain + 'Token'} data-beat={(i % 3) + 1}>
+              <Cut id={chain + '-emblem'} kind="lively" />
             </div>
           ))}
-        </dl>
+          <div className="hood drop" data-beat="2">
+            <button
+              className="bust"
+              onClick={() => {
+                sound('paper')
+                flip(!open)
+              }}
+              aria-label={t('中本聪的纸条', 'Satoshi’s note')}
+              aria-expanded={open}
+            >
+              <Cut id="satoshi-bust" />
+            </button>
+            {open && (
+              <span className="message paper" lang="en">
+                "Running bitcoin." — Jan 11, 2009 <b>· DON'T TRUST. VERIFY.</b>
+              </span>
+            )}
+          </div>
+        </div>
+        <h2 className="paper drop" data-beat="2">
+          {t('人物档案', 'PROFILE')}
+          <i className="tape" />
+        </h2>
+        <strong className="stamp tenure drop" data-beat="3">
+          {t('十年链上研发', '10Y ON-CHAIN')}
+        </strong>
+        <section className="column paper drop" data-beat="4">
+          <h3>{t(...tagline)}</h3>
+          <p>
+            {t(
+              '过去十年，我从公链内核写到跨链桥、交易与支付系统。工作之外，我用 AI 辅助创作，也把自己的解谜点子做成了小游戏。',
+              'For ten years I’ve built blockchain software, from core protocols to bridges, exchanges and payments. Outside work, I use AI to create and turn puzzle ideas into games.',
+            )}
+          </p>
+          <i className="tape" />
+        </section>
+      </article>
+      <section className="skills">
+        <h2 className="paper drop" data-beat="1">
+          {t('技能剪报', 'TOOLKIT')}
+        </h2>
+        <Cut id="manicule-hand" kind="lively" />
+        {skills.map(([name, list], i) => (
+          <div key={i} className="slip drop" data-beat={i + 1} data-active={active === i}>
+            <button
+              className="paper"
+              aria-pressed={picked === i}
+              onPointerEnter={() => setHover(i)}
+              onPointerLeave={() => setHover(null)}
+              onFocus={() => setHover(i)}
+              onBlur={() => setHover(null)}
+              onClick={() => {
+                sound('snip')
+                setPicked(i)
+                setHover(i)
+              }}
+            >
+              <b>0{i + 1}</b>
+              <span>
+                {t(...name)}
+                <small>{t(...list)}</small>
+              </span>
+              <i className="tape" />
+              <i className="brad" />
+            </button>
+          </div>
+        ))}
       </section>
     </div>
   )
@@ -58,54 +109,42 @@ function Plan() {
   const t = useCopy()
   return (
     <figure className="blueprint paper">
-      <figcaption>
-        SVPChain <small>FIG. 01 / 2026</small>
-      </figcaption>
+      <figcaption>SVPChain</figcaption>
+      <strong>Cosmos + EVM　/　{t('永续订单簿公链', 'Perpetual order book L1')}</strong>
+      <Cut id="chain-ledger" kind="lively" />
       <div className="flow">
-        <div>
-          <b>Ethereum</b>
-          <b>Arbitrum</b>
-          {t('分支链', 'SPOKES')}
-        </div>
-        <span>⇄</span>
-        <div className="hub">
-          <b>SVP HUB</b>
-          {t('冷热双钥多签', 'HOT + COLD KEYS')}
-          <br />
-          EIP-712 · KYAC
-        </div>
-        <span>⇄</span>
-        <div>
-          <b>Go</b>
-          {t('中继服务', 'RELAYER')}
-          <br />
-          RPC / KMS
-        </div>
+        <span>Ethereum</span>⇄<b>SVP Hub</b>⇄<span>Arbitrum</span>
       </div>
-      <div className="branch">↳ KYAC ×　⟶　{t('原路退款', 'REFUND TO SENDER')}</div>
-      <div className="pipeline">
-        <strong>{t('节点', 'NODE')} → Kafka → Go Indexer</strong>
-        <span>↳ PostgreSQL　/　{t('成交与仓位', 'TRADES & POSITIONS')}</span>
-        <span>↳ Redis　/　{t('实时盘口', 'LIVE ORDER BOOK')}</span>
-        <strong>REST + WebSocket</strong>
-      </div>
-      <div className="rebate">{t('周结返佣', 'WEEKLY REBATES')} → Merkle → USDC</div>
-      <Cut id="chain-ledger" />
       <i className="tape" />
+      <i className="brad" />
     </figure>
   )
 }
 
-const pay = './assets/clippings/aeon-pay.jpg'
-function Archive() {
+function Viewer({ file, title, close }: { file: string; title: string; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
   const t = useCopy()
+  useEffect(() => {
+    ref.current?.showModal()
+    sound('snip')
+  }, [])
+  return (
+    <dialog ref={ref} onClose={close} onClick={() => ref.current?.close()} aria-label={title}>
+      <button>{t('关闭', 'CLOSE')} ×</button>
+      <img alt={title} src={file} />
+    </dialog>
+  )
+}
+const pay = './assets/clippings/aeon-pay.jpg'
+function Archive() {
+  const t = useCopy()
+  const [zoom, show] = useState(false)
   return (
     <>
       <button
         className="archive"
         aria-label={t('放大 AEON Pay 本地归档', 'Enlarge AEON Pay archive snapshot')}
-        onClick={() => ref.current?.showModal()}
+        onClick={() => show(true)}
       >
         <span>
           <img alt="AEON Pay" src={pay} />
@@ -115,10 +154,7 @@ function Archive() {
         <b className="stamp">{t('本地归档', 'ARCHIVE SNAPSHOT')}</b>
         <i className="magnifier" />
       </button>
-      <dialog ref={ref} onClick={() => ref.current?.close()} aria-label="AEON Pay">
-        <button>{t('关闭', 'CLOSE')} ×</button>
-        <img alt="AEON Pay" src={pay} />
-      </dialog>
+      {zoom && <Viewer file={pay} title="AEON Pay" close={() => show(false)} />}
     </>
   )
 }
@@ -126,98 +162,156 @@ function Archive() {
 function Experience() {
   const t = useCopy()
   const [index, select] = useState(0)
+  const [swap, changed] = useState(false)
   const role = roles[index]
   return (
     <section className="history">
-      <nav className="indices" aria-label={t('履历索引', 'Career index')}>
+      <nav className="indices drop" data-beat="1" aria-label={t('履历索引', 'Career index')}>
         {roles.map((r, i) => (
           <button
             className="paper"
             key={r.date}
             aria-pressed={index === i}
             onClick={() => {
-              sound('snip')
-              select(i)
+              if (index !== i) {
+                sound('paper')
+                select(i)
+                changed(true)
+              }
             }}
           >
-            <b>N°0{i + 1}</b> {i === 0 ? 'SVPChain' : t(...r.name)}
+            <b>N°0{i + 1}</b> {t(...r.name)}
           </button>
         ))}
       </nav>
-      <article key={index} className={'story story' + index}>
-        <header>
-          <h2>{index === 0 ? 'SVPChain' : t(...role.name)}</h2>
-          <div>
-            <b className="stamp">{role.date}</b>
-            <p>
-              {index === 0 ? t(...role.name) + ' · Cosmos + EVM ' : ''}
-              {t(...role.title)}
-            </p>
-          </div>
-        </header>
-        <div className="visual">
+      <article key={index} className={'story story' + index + (swap ? ' swap' : '')}>
+        <div className="visual drop" data-beat="2">
+          <Backdrop />
           {index === 0 ? (
             <Plan />
           ) : index === 1 ? (
             <Archive />
           ) : (
             <div className="plate">
-              <Cut id="news-scrap" />
-              <Cut id="space-wedge" />
-              <Cut id={role.art} />
+              <span>{role.date.slice(0, 4)}</span>
+              <Cut id={role.art} kind="lively" />
               <b className="stamp">N°0{index + 1}</b>
               <i className="tape" />
             </div>
           )}
         </div>
-        <div className="notes paper">
-          {role.notes.map(([title, body], i) => (
-            <section key={i}>
-              <h3>{t(...title)}</h3>
-              <p>{t(...body)}</p>
-            </section>
-          ))}
-          <i className="tape" />
-        </div>
+        <section className="dossier">
+          <header className="drop" data-beat="3">
+            <h2 className="paper">{t(...role.name)}</h2>
+            <b className="stamp">{role.date}</b>
+          </header>
+          <div className="notes paper drop" data-beat="4">
+            <h3>{t(...role.intro)}</h3>
+            <p>{t(...role.duty)}</p>
+            <ul>
+              {role.highlights.map(([zh, en], i) => (
+                <li key={i}>{t(zh, en)}</li>
+              ))}
+            </ul>
+            <i className="tape" />
+            <i className="brad" />
+          </div>
+        </section>
       </article>
     </section>
   )
 }
+
+const photo = (i: number) => './assets/pardon-my-paws/' + prints[i].id + '.webp'
 function Projects() {
   const t = useCopy()
+  const [front, choose] = useState(0)
+  const [zoom, show] = useState(false)
+  const [swapped, changed] = useState(false)
   return (
-    <section className="studies">
-      <header>
-        <h2 className="paper">{t('个人项目', 'PROJECTS')}</h2>
-        <p>{t('从工作实践整理的四篇工程笔记', 'Four engineering notes from my work')}</p>
-        <a className="stamp" href="https://github.com/erick785" target="_blank" rel="noreferrer">
-          github.com/erick785 ↗
-        </a>
-      </header>
-      <div>
-        {studies.map(([title, body, code], i) => (
-          <article key={code} className="paper">
-            <strong>0{i + 1}</strong>
-            <h3>{t(...title)}</h3>
-            <p>{t(...body)}</p>
-            <footer>{code}</footer>
-            <Cut id={['chain-ledger', 'ticker-tape', 'earth-globe', 'cipher-dial'][i]} />
-            <i className="tape" />
-          </article>
+    <section className="game">
+      <article className="gameCopy">
+        <div className="drop" data-beat="1">
+          <b className="stamp">{t('个人独立项目', 'PERSONAL INDIE PROJECT')}</b>
+        </div>
+        <h2 className="paper drop" data-beat="2">
+          {t('喵喵让一让', 'Pardon My Paws')}
+          <i className="tape" />
+        </h2>
+        <div className="paper blurb drop" data-beat="3">
+          <h3>
+            {t(
+              '个人独立项目 · 绘本风微信解谜小游戏',
+              'Personal Indie Project · WeChat Storybook Puzzle',
+            )}
+          </h3>
+          <p>
+            {t(
+              '一条猫尾巴堵住了回家的路，先请谁让一让？《喵喵让一让》是一款绘本风微信解谜小游戏。挪开长短不一的小猫，踩下机关，把它们送进同色的小门。一路从春天的小院走到冬日暖屋，解开 240 道谜题，收集 24 张猫咪合照。',
+              'A fluffy tail is blocking the way home. Who should scoot over first? Pardon My Paws is a storybook puzzle game on WeChat. Slide cats of all shapes and sizes, press switches, and guide each cat through a matching door. From a spring garden to a cozy winter cottage, solve 240 puzzles and collect 24 family photos along the way.',
+            )}
+          </p>
+          <i className="brad" />
+        </div>
+        <footer className="drop" data-beat="4">
+          <b className="stamp">{t('微信小游戏', 'WeChat Mini Game')}</b>
+          <b className="stamp">{t('休闲益智', 'Casual Puzzle')}</b>
+          <b className="stamp">{t('绘本风', 'Storybook Art')}</b>
+        </footer>
+        <Cut id="manicule-hand" kind="lively" />
+      </article>
+      <div className="photos">
+        <Backdrop />
+        {prints.map(({ id, label }, i) => (
+          <div
+            key={id}
+            data-beat={i === 0 ? 4 : 2}
+            className={'printSlot drop ' + id + 'Print'}
+            data-front={front === i}
+          >
+            <button
+              className={'polaroid ' + (swapped && front === i ? 'drawn' : '')}
+              onClick={() => {
+                if (front === i) show(true)
+                else {
+                  sound('paper')
+                  changed(true)
+                  choose(i)
+                }
+              }}
+              aria-label={
+                t(...label) +
+                ' · ' +
+                (front === i ? t('放大', 'Enlarge') : t('移到前排', 'Bring forward'))
+              }
+            >
+              <img alt={t(...label)} src={photo(i)} />
+              <i className="tape" />
+              <span>
+                <em>0{i + 1}</em>　{t(...label)}
+              </span>
+              {front === i && <i className="magnifier" />}
+            </button>
+          </div>
         ))}
       </div>
+      {zoom && (
+        <Viewer file={photo(front)} title={t(...prints[front].label)} close={() => show(false)} />
+      )}
     </section>
   )
 }
 function Contact() {
   const t = useCopy()
+  const [point, aim] = useState(0)
+  const [impression, stamp] = useState(0)
   const [result, show] = useState('')
   const [failed, setFailed] = useState(false)
   useEffect(() => {
     if (!result) return
     const timer = setTimeout(() => show(''), 2600)
     return () => clearTimeout(timer)
-  }, [result])
+  }, [result, impression])
   async function copy(text: string) {
     try {
       await navigator.clipboard.writeText(text)
@@ -231,18 +325,22 @@ function Contact() {
       input.remove()
     }
     sound('stamp')
+    stamp((v) => v + 1)
     show(text)
   }
   return (
-    <article className="postcard">
-      <div className="mail">
+    <article className="postcard drop" data-beat="1">
+      <div className="mail drop" data-beat="2">
         <h2>{t('联系方式', 'CONTACT')}</h2>
         <span className="stamp">{t('航空邮简', 'AIR MAIL')}</span>
-        <Cut id="manicule-hand" />
+
+        <strong className="avion paper" lang="en">
+          PAR AVION · VIA MEMPOOL
+        </strong>
         <p>{t('点击地址即可复制', 'Click an address to copy')}</p>
       </div>
       <div className="address">
-        <div className="postage">
+        <div className="postage drop" data-beat="3">
           <img
             className="cut"
             src="./assets/collage/avatar-stamp.jpg"
@@ -251,19 +349,34 @@ function Contact() {
           />
           <b>ERICK YAN</b>
         </div>
-        <span className="seal">★ 785 ★</span>
+        <span className="seal drop" data-beat="3">
+          ★ 785 ★
+        </span>
         {[
           [t('电子邮箱', 'Email'), 'yerick785@gmail.com'],
           ['Telegram', '@erick785'],
           ['GitHub', 'github.com/erick785'],
-        ].map(([label, text]) => (
-          <button key={text} onClick={() => copy(text)}>
+        ].map(([label, text], i) => (
+          <button
+            key={text}
+            onPointerEnter={() => {
+              aim(i)
+              sound('tap')
+            }}
+            onFocus={() => aim(i)}
+            onClick={() => {
+              aim(i)
+              void copy(text)
+            }}
+          >
+            {point === i && <Cut id="manicule-hand" kind="mailHand" />}
             <small>{label}</small>
             {text}
             <span role="status">
               {result === text && (
-                <b className="stamp">
+                <b key={impression} className="stamp">
                   {failed ? t('请手动复制', 'COPY MANUALLY') : t('已复制', 'COPIED')}
+                  {!failed && <em>TX CONFIRMED · 0 GAS</em>}
                 </b>
               )}
             </span>
@@ -281,7 +394,7 @@ export function Spread({ page, go }: { page: Page; go: Navigate }) {
     <div className="inside">
       <header className="masthead">
         <button className="paper wordmark" onClick={() => go('home')}>
-          <b className="stamp">N°01</b>ERICK YAN
+          <b className="stamp">N°785</b>ERICK YAN
         </button>
         <nav aria-label={t('目录', 'Contents')}>
           {sections.map((id, i) => (
@@ -297,7 +410,28 @@ export function Spread({ page, go }: { page: Page; go: Navigate }) {
           ))}
         </nav>
       </header>
-      <main>
+      <main
+        key={page}
+        onAnimationStart={(e) => {
+          if (
+            e.animationName === 'land' ||
+            e.animationName === 'fly' ||
+            e.animationName === 'drawCard' ||
+            e.animationName === 'pullFile'
+          ) {
+            const el = e.target as HTMLElement
+            if (el.matches('.token,.slip,.postage,.skills h2,.gameCopy footer,.swap header')) return
+            // Land and fly squash on frame two. The longer card draw hits on frame three.
+            const frames = e.animationName === 'drawCard' || e.animationName === 'pullFile' ? 3 : 2
+            window.setTimeout(
+              () => {
+                if (el.isConnected) sound(el.classList.contains('seal') ? 'stamp' : 'slap')
+              },
+              (frames * 1000) / 12,
+            )
+          }
+        }}
+      >
         {page === 'about' ? (
           <About />
         ) : page === 'experience' ? (

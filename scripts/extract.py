@@ -1,4 +1,4 @@
-"""Run with a directory containing the supplied green sheets and a proof directory.
+"""Pass the original sheet directory or the 2x2 crypto JPEG, then a proof directory.
 Requires Pillow, numpy and scipy. The printed white borders belong to the artwork.
 """
 from pathlib import Path
@@ -16,9 +16,11 @@ names = [
      'manicule-hand', 'ticker-tape', 'news-scrap'),
     ('eth-emblem',)
 ]
-assets = []
 sheets = sorted(src.glob('collage_sprite_sheet_chroma*.jpg'))
 sheets.extend(src.glob('eth_diamond_collage_sprite*.jpg'))
+if src.is_file():
+    sheets = [src]
+    names = [('satoshi-bust', 'sol-emblem', 'atom-emblem', 'ton-emblem')]
 for sheet, parts in zip(sheets, names, strict=True):
     rgb = np.array(Image.open(sheet), dtype=float)
     r, g, b = rgb.transpose(2, 0, 1)
@@ -30,7 +32,8 @@ for sheet, parts in zip(sheets, names, strict=True):
     labels, n = ndi.label(matte > .5)
     objects = [(i, s) for i, s in enumerate(ndi.find_objects(labels), 1)
                if np.sum(labels[s] == i) > 5000]
-    objects.sort(key=lambda pair: (pair[1][0].start//380, pair[1][1].start))
+    row_height = rgb.shape[0]//2 if src.is_file() else 380
+    objects.sort(key=lambda pair: (pair[1][0].start//row_height, pair[1][1].start))
     for name, (i, box) in zip(parts, objects, strict=True):
         mask = ndi.binary_fill_holes(labels == i)
         alpha = np.where(ndi.binary_dilation(mask), matte, 0)
@@ -45,18 +48,25 @@ for sheet, parts in zip(sheets, names, strict=True):
         x,y,u,v = im.getbbox()
         im = im.crop((x-2,y-2,u+2,v+2))
         im.save(out / (name+'.png'), optimize=True)
-        assets.append(im)
         print(name, im.size)
+assets = [Image.open(file) for file in sorted(out.glob('*.png'))
+          if file.stem not in ('grain', 'wear')]
+for im in assets:
+    r, g, b, a = np.array(im).transpose(2, 0, 1)
+    assert not ((a > 0) & (g > np.maximum(r, b))).any(), im.filename
+    x, y, u, v = im.getbbox()
+    assert min(x, y, im.width-u, im.height-v) >= 2, im.filename
+print(len(assets), 'clean cutouts')
 for bg in ('dark','kraft'):
-    canvas = Image.new('RGB',(1650,1100),'#19191a')
+    canvas = Image.new('RGB',(1650,365*((len(assets)+3)//4)),'#19191a')
     if bg == 'kraft':
         canvas = Image.open(out/'kraft-paper.jpg').resize(canvas.size)
     clean = canvas.copy()
     for i, im in enumerate(assets):
-        if im.height > 355:
+        if im.height > 355 or im.width > 400:
             proof = clean.crop((0,0,im.width+30,im.height+30))
             proof.paste(im,(15,15),im)
-            proof.save(proofs / ('eth-'+bg+'.png'))
+            proof.save(proofs / (Path(im.filename).stem+'-'+bg+'.png'))
             im = im.copy()
             im.thumbnail((400,355))
         canvas.paste(im, (i%4*412+4,i//4*365+6), im)

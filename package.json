@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "check": "node scripts/check.mjs",
     "review": "node scripts/review.mjs",
-    "pointing": "node scripts/pointing.mjs"
+    "pointing": "node scripts/pointing.mjs",
+    "check:audio": "node scripts/audio-check.mjs"
   },
   "dependencies": {
     "@fontsource/anton": "^5.3.1",

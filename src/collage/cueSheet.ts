@@ -25,12 +25,12 @@ export const cue = {
 export const hits = new Map([
   [cue.title, 'stamp'],
   [cue.coin, 'paper'],
-  [cue.portrait, 'stamp'],
+  [cue.portrait, 'slap'],
   [cue.rattle, 'tick'],
   [cue.rattle + 2, 'tick'],
   [cue.flip, 'pop'],
   [cue.chain, 'paper'],
-  [cue.hand, 'stamp'],
+  [cue.hand, 'slap'],
   [cue.tick, 'tick'],
   [cue.snip, 'snip'],
 ] as const)
