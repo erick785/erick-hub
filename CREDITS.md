@@ -1,8 +1,8 @@
 # Collage assets
 
-The owner supplied the approved cover reference, kraft photograph, two green-screen cutout sheets and the AEON Pay archive photograph for this portfolio. The reference is used only for layout. The kraft and payment JPEGs are unmodified. The artwork and archive remain with their respective rights holders. No rights to reuse those images in other projects are implied.
+The owner supplied the approved cover reference, kraft photograph, two green-screen cutout sheets, the engraved ETH diamond and the AEON Pay archive photograph for this portfolio. The reference is used only for layout. The kraft and payment JPEGs are unmodified. The artwork and archive remain with their respective rights holders. No rights to reuse those images in other projects are implied.
 
-To rebuild the eleven cutouts, install Python with Pillow, NumPy and SciPy and run `python scripts/extract.py SOURCE_DIRECTORY PROOF_DIRECTORY` from the project root. The source directory should contain the two original collage_sprite_sheet_chroma JPEGs. All output used by the website is checked in. The grain, ink wear, paper edges, postal waves, layout, tear geometry and synthesized sounds were authored for this project.
+To rebuild the twelve cutouts, install Python with Pillow, NumPy and SciPy and run `python scripts/extract.py SOURCE_DIRECTORY PROOF_DIRECTORY` from the project root. The source directory should contain the two original collage_sprite_sheet_chroma JPEGs and the eth_diamond_collage_sprite JPEG. All output used by the website is checked in. The grain, ink wear, paper edges, postal waves, layout, tear geometry and synthesized sounds were authored for this project.
 
 ## Fonts
 

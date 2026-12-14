@@ -1,6 +1,6 @@
 # Third-Party Licenses
 
-This repository incorporates and adapts open-source prompt materials from third-party projects. All original copyright notices and license texts are preserved below.
+This repository incorporates and adapts open-source prompts and animation timing from third-party projects. All original copyright notices and license texts are preserved below.
 
 ## Vincentwei1021/mg-styles-15
 
@@ -11,6 +11,8 @@ This repository incorporates and adapts open-source prompt materials from third-
   - `docs/prompts/06-collage.md` — Verbatim upstream prompt from `prompts/06-collage.md` (with source attribution header)
   - `docs/prompts/rubric.md` — Verbatim upstream review rubric from `rubric.md` (with source attribution header)
   - `docs/prompts/erick-hub-collage.md` — Derivative work adapted from `prompts/06-collage.md` for `erick-hub`
+
+  - `src/collage/` — Impact, anticipation, finger taps and page-peel timing adapted from `demos/06-collage/index.html` and its cue sheet.
 
 ### License Text
 

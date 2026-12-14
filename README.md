@@ -13,7 +13,7 @@ Erick Yan's personal website repository.
 
 Use Node 24 and run `npm ci` followed by `npm run dev`. The static build command is `npm run build` and the Cloudflare Pages output directory is `dist`. Hash navigation and relative assets need no server routing. No network service or API key is required.
 
-For local verification, run `npm run preview -- --host 127.0.0.1 --port 5318 --strictPort`. In a second terminal run `npm run check` and `npm run review -- review/final` with Google Chrome installed. The scripts accept a different preview origin via `REVIEW_URL`. Review images stay outside the build and Git history.
+For local verification, run `npm run preview -- --host 127.0.0.1 --port 5318 --strictPort`. In a second terminal run `npm run check` and `npm run review -- review/refinement` with Google Chrome installed. Run `npm run pointing` to verify fingertip alignment across six screen sizes, a live resize and a touch selection. The scripts accept a different preview origin via `REVIEW_URL`. Review images stay outside the build and Git history.
 
 The cover plays once and holds the moving poster. Use the bottom controls for replay, pause, the 10-second loop, or scroll scrubbing. The language stamp remembers the edition. Sound starts muted in every new session. The content model lives in `src/profile.ts` and the exposure sheet in `src/collage/cueSheet.ts`.
 

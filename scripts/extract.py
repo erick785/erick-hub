@@ -13,10 +13,13 @@ proofs.mkdir(parents=True, exist_ok=True)
 names = [
     ('portrait-open', 'portrait-lid', 'btc-emblem', 'space-wedge'),
     ('skeleton-key', 'cipher-dial', 'earth-globe', 'chain-ledger',
-     'manicule-hand', 'ticker-tape', 'news-scrap')
+     'manicule-hand', 'ticker-tape', 'news-scrap'),
+    ('eth-emblem',)
 ]
 assets = []
-for sheet, parts in zip(sorted(src.glob('collage_sprite_sheet_chroma*.jpg')), names, strict=True):
+sheets = sorted(src.glob('collage_sprite_sheet_chroma*.jpg'))
+sheets.extend(src.glob('eth_diamond_collage_sprite*.jpg'))
+for sheet, parts in zip(sheets, names, strict=True):
     rgb = np.array(Image.open(sheet), dtype=float)
     r, g, b = rgb.transpose(2, 0, 1)
     # JPEG 4:2:0 smears chroma a few pixels past the matte. Key against the
@@ -48,6 +51,13 @@ for bg in ('dark','kraft'):
     canvas = Image.new('RGB',(1650,1100),'#19191a')
     if bg == 'kraft':
         canvas = Image.open(out/'kraft-paper.jpg').resize(canvas.size)
+    clean = canvas.copy()
     for i, im in enumerate(assets):
+        if im.height > 355:
+            proof = clean.crop((0,0,im.width+30,im.height+30))
+            proof.paste(im,(15,15),im)
+            proof.save(proofs / ('eth-'+bg+'.png'))
+            im = im.copy()
+            im.thumbnail((400,355))
         canvas.paste(im, (i%4*412+4,i//4*365+6), im)
     canvas.save(proofs / (bg+'.png'))

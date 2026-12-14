@@ -141,9 +141,8 @@ body,
 .art {
   width: 1344em;
   height: 756em;
-  top: 50%;
+  top: calc(50% - 378em);
   left: 0;
-  translate: 0 -50%;
 }
 .art > * {
   position: absolute;
@@ -239,6 +238,7 @@ body,
 .key,
 .dial,
 .globe,
+.eth,
 .hand,
 .portrait {
   z-index: 20;
@@ -275,18 +275,25 @@ body,
   top: 47em;
   width: 169em;
 }
-.hand {
-  transform-origin: 9% 70%;
-  width: 152em;
-  left: 778em;
-  top: 226em;
-  rotate: -5deg;
+.eth {
+  width: 94em;
+  left: 816em;
+  top: 199em;
+  rotate: 10deg;
+  transform-origin: 50% 37%;
 }
-.second {
-  left: 766em;
-  top: 287em;
-  width: 134em;
-  rotate: 31deg;
+.hand {
+  pointer-events: none;
+  transform-origin: 95% 12%;
+  width: 139em;
+  left: 793em;
+  top: 346em;
+  aspect-ratio: 356/204;
+}
+.art[data-pointing='true'] .hand {
+  z-index: 32;
+  left: 0;
+  top: 0;
 }
 .portrait {
   left: 287em;
@@ -460,7 +467,7 @@ body,
   rotate: 3deg;
   left: 40%;
 }
-.strips button:is(:hover, :focus-visible) {
+.strips button[data-selected='true'] {
   translate: -8em -4em;
   filter: drop-shadow(3px 6px 3px #36221257);
   rotate: -4deg;
@@ -516,9 +523,8 @@ body,
 }
 @media (max-aspect-ratio: 1/1), (max-width: 700px) and (orientation: portrait) {
   .stage {
-    width: min(100vw, 56svh);
-    height: max(100svh, min(206vw, 115svh));
-    min-width: min(100vw, 355px);
+    width: min(100vw, 48svh);
+    height: 100svh;
   }
   .nameplate {
     top: -181em;
@@ -542,7 +548,6 @@ body,
     font-size: 0.097cqw;
     left: -66em;
     top: 390em;
-    translate: 0;
   }
   .press {
     width: 835em;
@@ -556,7 +561,7 @@ body,
   }
   .strips {
     width: 72%;
-    right: 14%;
+    right: 5%;
     font-size: 0.224cqw;
     top: 54%;
     gap: 14em;
@@ -655,7 +660,7 @@ body,
   .story {
     animation: slap 0.33s steps(4);
   }
-  .strips button:is(:hover, :focus-visible) {
+  .strips button[data-selected='true'] {
     animation:
       slap 0.25s steps(3),
       rattle 0.5s 0.25s steps(2) infinite;
@@ -763,4 +768,11 @@ body,
 .feature .blueprint .tape {
   height: 7%;
   top: -4%;
+}
+.tear > .grip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(114px, 16vw, 260px);
+  transform-origin: 95% 12%;
 }

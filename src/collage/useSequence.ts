@@ -36,12 +36,13 @@ export function useSequence() {
           (duration * scrollY) / Math.max(1, document.documentElement.scrollHeight - innerHeight),
         )
       const step = lid.start < 0 || reduced.matches ? 6 : Math.floor(((now - lid.start) * fps) / 1000)
-      const reach = aim < 0 || reduced.matches ? 1 : ([0.32, 0.86, 1.045][elapsed] ?? 1)
+      const reach = aim < 0 || reduced.matches ? 0 : elapsed
       if (n !== last || reach !== previousReach || (step !== previousStep && previousStep < 5)) {
         previousReach = reach
         previousStep = step
+        const exposure = n >= cue.gap && n < cue.flip ? cue.gap : n
         const open = lid.start < 0 ? hinge(n - cue.flip) : lid.open ? hinge(step) : 1 - hinge(step)
-        pose(stage.current!, n, open, aim, reduced.matches && !manual, reach)
+        pose(stage.current!, exposure, open, aim, reduced.matches && !manual, reach)
         if (last !== -1 && last !== n && mode !== 'pause' && mode !== 'scroll') {
           for (const [beat, hit] of hits) {
             if (n < last ? beat <= n : last < beat && beat <= n) sound(hit)
@@ -49,7 +50,8 @@ export function useSequence() {
         }
         last = frame.current = n
       }
-      if (mode !== 'pause' || step < 5 || reach !== 1) raf = requestAnimationFrame(draw)
+      if (mode !== 'pause' || step < 5 || (aim >= 0 && !reduced.matches))
+        raf = requestAnimationFrame(draw)
     }
     draw(start)
     const refresh = () => {
@@ -57,9 +59,13 @@ export function useSequence() {
       cancelAnimationFrame(raf)
       draw(performance.now())
     }
+    const observer = new ResizeObserver(refresh)
+    observer.observe(stage.current!)
+    observer.observe(stage.current!.parentElement!.querySelector('.strips')!)
     window.addEventListener('resize', refresh)
     return () => {
       cancelAnimationFrame(raf)
+      observer.disconnect()
       window.removeEventListener('resize', refresh)
     }
   }, [mode, lid, aim, manual])
@@ -85,10 +91,10 @@ export function useSequence() {
   }, [])
   function toggle() {
     sound('pop')
-    if (frame.current < cue.secondHand + 4 || (frame.current < cue.hold && frame.current >= cue.feature))
+    if (frame.current < cue.hand + 6 || (frame.current < cue.hold && frame.current >= cue.feature))
       frame.current = cue.hold
     if (mode !== 'pause') play(reduced.matches ? 'pause' : 'once')
     flip({ open: !lid.open, start: performance.now() })
   }
-  return { stage, mode, point, select, toggle, open: lid.open }
+  return { stage, mode, point, select, toggle, aim, open: lid.open }
 }

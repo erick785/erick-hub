@@ -61,14 +61,16 @@ await time(9.5)
 assert.equal(await p.locator('html').getAttribute('lang'), 'en')
 await click('.postmark')
 await wait(365)
-for (const t of [0.4, 0.75, 1, 1.25, 1.8, 3.5, 5.2, 6.8, 8.2, 9.5]) {
+for (const t of [
+  0.16, 0.4, 0.75, 0.92, 1.09, 1.17, 1.25, 1.34, 1.42, 1.58, 1.8, 2.17, 3.5, 5.2, 6.8, 8.2, 9.5,
+]) {
   await time(t)
   await shot('frame-' + t)
 }
 await p.evaluate(() => window.__triggerTearPreview('experience', 0.5))
 await wait(420)
 await shot('tear')
-for (const t of [0.15, 0.31, 0.71, 0.88]) {
+for (const t of [0, 0.05, 0.15, 0.31, 0.71, 0.88]) {
   await p.evaluate((t) => window.__triggerTearPreview('experience', t), t)
   await shot('tear-' + t)
 }

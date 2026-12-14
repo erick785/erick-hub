@@ -1,3 +1,4 @@
+import { flushSync } from 'react-dom'
 import { useSequence } from './collage/useSequence'
 import { Plan } from './Spreads'
 import { sound } from './collage/audio'
@@ -6,12 +7,12 @@ import { Cut, pic, sections, useCopy, useTitles, type Navigate } from './shared'
 export function Cover({ go }: { go: Navigate }) {
   const t = useCopy()
   const titles = useTitles()
-  const { stage, mode, point, select, toggle, open } = useSequence()
+  const { stage, mode, point, select, toggle, open, aim } = useSequence()
   return (
     <div className={mode === 'scroll' ? 'scrub' : ''}>
       <section className="cover">
         <div className="stage">
-          <div className="art" ref={stage}>
+          <div className="art" data-pointing={aim >= 0} ref={stage}>
             <div className="press">
               <div className="cut" />
               <div className="cut" />
@@ -32,8 +33,8 @@ export function Cover({ go }: { go: Navigate }) {
             <Cut id="skeleton-key" kind="key" />
             <Cut id="cipher-dial" kind="dial" />
             <Cut id="earth-globe" kind="globe" />
-            <Cut id="manicule-hand" kind="hand first" />
-            <Cut id="manicule-hand" kind="hand second" />
+            <Cut id="eth-emblem" kind="eth" />
+            <Cut id="manicule-hand" kind="hand" />
             <div className="portrait">
               <img className="face" src={pic('portrait-open')} alt="" />
               <i className="mouth" />
@@ -63,14 +64,23 @@ export function Cover({ go }: { go: Navigate }) {
             {sections.map((page, i) => (
               <button
                 key={page}
-                onMouseEnter={() => {
+                data-selected={aim === i}
+                onPointerEnter={() => {
                   point(i)
                   sound('tick')
                 }}
-                onMouseLeave={() => point(-1)}
+                onPointerDown={() => point(i)}
+                onPointerLeave={(e) => {
+                  if (e.pointerType !== 'touch') point(-1)
+                }}
+                onPointerCancel={() => point(-1)}
                 onFocus={() => point(i)}
                 onBlur={() => point(-1)}
-                onClick={() => go(page)}
+                onClick={() => {
+                  // Commit the pointed pose before the outgoing page is frozen, even on a quick tap.
+                  flushSync(() => point(i))
+                  go(page)
+                }}
               >
                 <span className="paper">
                   <b>0{i + 1}</b>
