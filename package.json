@@ -1,0 +1,28 @@
+{
+  "name": "erick-hub",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "check": "node scripts/check.mjs",
+    "review": "node scripts/review.mjs"
+  },
+  "dependencies": {
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "playwright-core": "^1.66.0",
+    "prettier": "^3.10.3",
+    "typescript": "5.9",
+    "vite": "^6.4.6"
+  }
+}
