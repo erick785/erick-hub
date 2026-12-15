@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFile, readdir } from 'node:fs/promises'
 
 const assets = await readdir('dist/assets/clippings')
-assert.deepEqual(assets, ['aeon-pay.jpg'])
+assert.deepEqual(assets.sort(), ['aeon-pay.jpg', 'svpchain-dex.webp'])
 assert.deepEqual((await readdir('dist/assets/pardon-my-paws')).sort(), ['cover.webp', 'game.webp'])
 const files = await readdir('dist', { recursive: true })
 for (const file of files.filter((f) => /\.(html|js|css|txt)$/.test(f))) {

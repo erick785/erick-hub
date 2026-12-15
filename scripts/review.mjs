@@ -2,7 +2,7 @@ import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 
-const output = process.argv[2] || 'review/v4'
+const output = process.argv[2] || 'review/v5'
 await mkdir(output, { recursive: true })
 const base = process.env.REVIEW_URL || 'http://127.0.0.1:5318/'
 const b = await chromium.launch({ channel: 'chrome', headless: true })
@@ -53,7 +53,7 @@ async function go(s) {
 }
 await p.goto(base)
 await wait(7100)
-assert.equal(await p.locator('.cover .blueprint').count(), 0)
+assert.equal(await p.locator('.cover img[src*="svpchain-dex"]').count(), 0)
 await shot('cover-7s')
 await time(9.5)
 await wait(380)
@@ -132,8 +132,24 @@ await click('.bust')
 assert.equal(await p.locator('.bust').getAttribute('aria-expanded'), 'false')
 assert.equal(await p.locator('.message').count(), 0)
 await go('.masthead nav button:nth-child(2)')
-await p.locator('.history .blueprint').waitFor()
-await shot('svp', true)
+await p.locator('.story0 .archive img[src$="svpchain-dex.webp"]').waitFor()
+assert.equal(await p.locator('.story a').count(), 0)
+await shot('svp-zh', true)
+await click('.archive .magnifier')
+await wait(450)
+await shot('svp-lightbox')
+assert.equal(await p.locator('dialog img').evaluate((img) => img.naturalWidth), 3200)
+await click('dialog [aria-pressed]')
+assert.equal(
+  await p.locator('dialog .viewPort').evaluate((e) => e.scrollWidth > e.clientWidth && e.scrollLeft > 0),
+  true,
+)
+await p.keyboard.press('Escape')
+await click('.postmark')
+await wait(490)
+await shot('svp-en', true)
+await click('.postmark')
+await wait(480)
 await click('.indices button:nth-child(2)')
 await wait(530)
 await shot('pay', true)
@@ -222,6 +238,15 @@ await go('.masthead nav button:nth-child(3)')
 await shot('mobile-projects', true)
 await go('.masthead nav button:nth-child(2)')
 await shot('mobile-svp', true)
+await click('.archive .magnifier')
+await wait(420)
+await click('dialog [aria-pressed]')
+await shot('mobile-svp-detail')
+assert.ok(await p.locator('.viewPort').evaluate((e) => e.scrollLeft > 0))
+await click('dialog [aria-pressed]')
+assert.equal(await p.locator('.viewPort').evaluate((e) => e.scrollLeft), 0)
+await click('dialog header button:last-child')
+await p.locator('dialog').waitFor({ state: 'detached' })
 await click('.indices button:nth-child(2)')
 await wait(530)
 await shot('mobile-pay', true)

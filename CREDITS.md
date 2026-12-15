@@ -4,6 +4,8 @@ The owner supplied the approved cover reference, kraft photograph, two green-scr
 
 To rebuild the first twelve cutouts, install Python with Pillow, NumPy and SciPy and run `python scripts/extract.py SOURCE_DIRECTORY PROOF_DIRECTORY` from the project root. The source directory should contain the two original collage_sprite_sheet_chroma JPEGs and the eth_diamond_collage_sprite JPEG. Run the same command again with the supplied 2×2 crypto JPEG as the first argument to extract Satoshi, SOL, ATOM and TON. The script checks all visible pixels for green spill and saves dark and kraft proofs. All output used by the website is checked in. The grain, ink wear, paper edges, postal waves, layout, tear geometry and synthesized sounds were authored for this project.
 
+The SVPChain clipping is a local screenshot of the supplied TensorMatch frontend on the SVP Chain Testnet trade screen. The screen uses simulated BTC-USD data. The capture adds moving averages, a recent trades table and market statistics for illustration. Only the lossless WebP is served by the portfolio.
+
 ## Fonts
 
 - [Anton](https://github.com/googlefonts/AntonFont) via @fontsource/anton 5.3.1, SIL Open Font License 1.1. See [notice](public/fonts/anton.txt).

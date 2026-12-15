@@ -105,56 +105,94 @@ function About() {
   )
 }
 
-function Plan() {
-  const t = useCopy()
-  return (
-    <figure className="blueprint paper">
-      <figcaption>SVPChain</figcaption>
-      <strong>Cosmos + EVM　/　{t('永续订单簿公链', 'Perpetual order book L1')}</strong>
-      <Cut id="chain-ledger" kind="lively" />
-      <div className="flow">
-        <span>Ethereum</span>⇄<b>SVP Hub</b>⇄<span>Arbitrum</span>
-      </div>
-      <i className="tape" />
-      <i className="brad" />
-    </figure>
-  )
-}
-
-function Viewer({ file, title, close }: { file: string; title: string; close: () => void }) {
+function Viewer({
+  file,
+  title,
+  close,
+  terminal = false,
+}: {
+  file: string
+  title: string
+  close: () => void
+  terminal?: boolean
+}) {
+  const [detail, setDetail] = useState(false)
+  const viewport = useRef<HTMLDivElement>(null)
   const ref = useRef<HTMLDialogElement>(null)
   const t = useCopy()
   useEffect(() => {
     ref.current?.showModal()
     sound('snip')
   }, [])
+  useEffect(() => {
+    const view = viewport.current
+    if (!view) return
+    // In detail view put the order book in reach without losing the chart.
+    view.scrollLeft = detail ? view.scrollWidth * 0.68 - view.clientWidth / 2 : 0
+    view.scrollTop = 0
+  }, [detail])
   return (
-    <dialog ref={ref} onClose={close} onClick={() => ref.current?.close()} aria-label={title}>
-      <button>{t('关闭', 'CLOSE')} ×</button>
-      <img alt={title} src={file} />
+    <dialog
+      ref={ref}
+      onClose={close}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) ref.current?.close()
+      }}
+      aria-label={title}
+      className={terminal ? 'terminalView' : undefined}
+    >
+      <header>
+        {terminal && (
+          <>
+            <small>{t('模拟行情', 'SIMULATED DATA')}</small>
+            <button aria-pressed={detail} onClick={() => setDetail(!detail)}>
+              {detail ? t('全图', 'FIT') : t('看细节', 'ZOOM IN')}
+            </button>
+          </>
+        )}
+        <button onClick={() => ref.current?.close()}>{t('关闭', 'CLOSE')} ×</button>
+      </header>
+      <div className="viewPort" ref={viewport} data-detail={detail}>
+        <img
+          alt={title}
+          src={file}
+          onClick={() => {
+            if (!detail) ref.current?.close()
+          }}
+        />
+      </div>
     </dialog>
   )
 }
-const pay = './assets/clippings/aeon-pay.jpg'
-function Archive() {
+
+function Archive({ terminal }: { terminal: boolean }) {
   const t = useCopy()
   const [zoom, show] = useState(false)
+  const file = './assets/clippings/' + (terminal ? 'svpchain-dex.webp' : 'aeon-pay.jpg')
+  const title = terminal
+    ? t('SVPChain 永续交易终端 · 模拟行情', 'SVPChain perpetual DEX · simulated market data')
+    : 'AEON Pay'
   return (
     <>
-      <button
-        className="archive"
-        aria-label={t('放大 AEON Pay 本地归档', 'Enlarge AEON Pay archive snapshot')}
-        onClick={() => show(true)}
-      >
+      <button className="archive" aria-label={t('放大', 'Enlarge ') + title} onClick={() => show(true)}>
         <span>
-          <img alt="AEON Pay" src={pay} />
+          <img alt={title} src={file} />
+          {terminal && (
+            <small>
+              <em>BTC-USD / 15m · </em>
+              {t('模拟行情', 'SIMULATED DATA')}
+            </small>
+          )}
         </span>
         <i className="tape" />
         <i className="tape" />
-        <b className="stamp">{t('本地归档', 'ARCHIVE SNAPSHOT')}</b>
+        {terminal && <Cut id="chain-ledger" kind="lively" />}
+        <b className="stamp">
+          {terminal ? t('交易终端', 'DEX TERMINAL') : t('本地归档', 'ARCHIVE SNAPSHOT')}
+        </b>
         <i className="magnifier" />
       </button>
-      {zoom && <Viewer file={pay} title="AEON Pay" close={() => show(false)} />}
+      {zoom && <Viewer file={file} title={title} terminal={terminal} close={() => show(false)} />}
     </>
   )
 }
@@ -187,10 +225,8 @@ function Experience() {
       <article key={index} className={'story story' + index + (swap ? ' swap' : '')}>
         <div className="visual drop" data-beat="2">
           <Backdrop />
-          {index === 0 ? (
-            <Plan />
-          ) : index === 1 ? (
-            <Archive />
+          {index < 2 ? (
+            <Archive terminal={index === 0} />
           ) : (
             <div className="plate">
               <span>{role.date.slice(0, 4)}</span>
