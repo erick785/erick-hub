@@ -284,11 +284,47 @@ dialog::backdrop {
   padding: 31% 0 0 9%;
   position: relative;
 }
+.contactRow {
+  position: relative;
+  --link-width: clamp(40px, 3.6vw, 52px);
+}
+.contactRow a {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: 0;
+  top: 50%;
+  translate: 0 -50%;
+  width: var(--link-width);
+  height: 100%;
+  z-index: 1;
+  text-decoration: none;
+  color: var(--red);
+}
+.contactRow a span {
+  font:
+    bold clamp(17px, 1.5vw, 23px)/1 Arial,
+    sans-serif;
+  border: 2px solid;
+  padding: 0.14em;
+  rotate: 5deg;
+  mix-blend-mode: multiply;
+  mask-image: url(/assets/collage/wear.png);
+}
+.contactRow a:is(:hover, :focus-visible) span {
+  background: var(--red);
+  color: var(--cream);
+  border-color: var(--red);
+  mix-blend-mode: normal;
+}
+.contactRow a:active span {
+  scale: 0.92;
+}
 .address button {
   display: block;
   text-align: left;
-  width: 100%;
-  font: 600 clamp(17px, 2.1vw, 32px) var(--mono);
+  width: calc(100% - var(--link-width));
+  font: 600 clamp(16px, 2.04vw, 31px) var(--mono);
   padding: 0.38em 0.5em;
   border-bottom: 1px solid #928567;
   isolation: isolate;
@@ -348,9 +384,10 @@ dialog::backdrop {
 }
 .postage b {
   display: block;
-  font: 14px var(--mast);
+  font: clamp(10px, 1.15vw, 14px) var(--mast);
   text-align: center;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.09em;
+  white-space: nowrap;
 }
 .seal {
   position: absolute;
@@ -389,14 +426,14 @@ dialog::backdrop {
 .address button:before {
   content: '';
   position: absolute;
-  inset: 8% 1% 7% 0;
+  inset: 8% calc(1% - var(--link-width)) 7% 0;
   z-index: -1;
   background: var(--cream) var(--kraft) center/cover;
   background-blend-mode: soft-light;
   clip-path: var(--edge2);
   rotate: 1deg;
 }
-.address button:nth-child(even):before {
+.contactRow:nth-child(even) button:before {
   rotate: -0.9deg;
 }
 .address .stamp {
@@ -516,7 +553,7 @@ dialog::backdrop {
     width: 22%;
   }
   .postage b {
-    font-size: 10px;
+    font-size: clamp(8px, 2.4vw, 10px);
   }
 }
 
@@ -1361,7 +1398,7 @@ dialog {
   position: absolute;
   inset: 8% 0;
   background:
-    url(/assets/collage/news-scrap.png) 7% 60%/52% 100% no-repeat,
+    url(/assets/collage/news-scrap.webp) 7% 60%/52% 100% no-repeat,
     linear-gradient(
       162deg,
       transparent 41%,
@@ -1621,10 +1658,10 @@ dialog {
     margin-bottom: 0;
   }
   .address {
-    padding-left: 17%;
+    padding-left: 15%;
   }
   .address button {
-    font-size: clamp(14px, 4.4vw, 22px);
+    font-size: clamp(12px, 4vw, 22px);
   }
   .mailHand {
     right: 100%;
@@ -1817,8 +1854,8 @@ dialog {
     max-width: 44%;
   }
   .address .stamp {
-    right: -3%;
-    top: -1.3em;
+    right: 0;
+    top: -0.97em;
   }
 }
 @media (max-width: 740px) {
@@ -1853,6 +1890,12 @@ dialog {
   }
   .inside + .stamps {
     gap: 5px;
+  }
+  .address .stamp em {
+    font-size: 7px;
+  }
+  .address button small {
+    font-size: 12px;
   }
   .mail h2 {
     font-size: 30px;

@@ -17,7 +17,7 @@ export function useTitles() {
     t('联系方式', 'CONTACT'),
   ]
 }
-export const pic = (id: string) => './assets/collage/' + id + '.png'
+export const pic = (id: string) => '/assets/collage/' + id + '.webp'
 export function Cut({ id, kind = '' }: { id: string; kind?: string }) {
   return <img className={'cut ' + kind} src={pic(id)} alt="" draggable={false} />
 }

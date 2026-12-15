@@ -62,7 +62,7 @@ await click('.sound')
 await p.waitForFunction(() => window.clips.length === 8, undefined, { timeout: 5000 })
 await wait(1800)
 await p.mouse.move(1, 1)
-await p.screenshot({ path: 'review/v4/sound.png' })
+await p.screenshot({ path: 'review/v6/sound.png' })
 const check = await p.evaluate(() => ({
   decoded: window.clips,
   rate: window.ac.sampleRate,
@@ -87,7 +87,7 @@ await wait(1150)
 const recovery = await p.evaluate(() => window.duck.gain.value)
 console.log({ dip, recovery })
 assert.ok(dip < 0.65 && recovery > 0.98)
-await p.screenshot({ path: 'review/v4/music-projects.png' })
+await p.screenshot({ path: 'review/v6/music-projects.png' })
 await click('.coverPrint button')
 await wait(500)
 await click('.coverPrint button')

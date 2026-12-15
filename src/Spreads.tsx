@@ -168,7 +168,7 @@ function Viewer({
 function Archive({ terminal }: { terminal: boolean }) {
   const t = useCopy()
   const [zoom, show] = useState(false)
-  const file = './assets/clippings/' + (terminal ? 'svpchain-dex.webp' : 'aeon-pay.jpg')
+  const file = '/assets/clippings/' + (terminal ? 'svpchain-dex.webp' : 'aeon-pay.jpg')
   const title = terminal
     ? t('SVPChain 永续交易终端 · 模拟行情', 'SVPChain perpetual DEX · simulated market data')
     : 'AEON Pay'
@@ -258,7 +258,7 @@ function Experience() {
   )
 }
 
-const photo = (i: number) => './assets/pardon-my-paws/' + prints[i].id + '.webp'
+const photo = (i: number) => '/assets/pardon-my-paws/' + prints[i].id + '.webp'
 function Projects() {
   const t = useCopy()
   const [front, choose] = useState(0)
@@ -379,7 +379,7 @@ function Contact() {
         <div className="postage drop" data-beat="3">
           <img
             className="cut"
-            src="./assets/collage/avatar-stamp.jpg"
+            src="/assets/collage/avatar-stamp.jpg"
             alt={t('陶瓷人脸瓶头像', 'Ceramic face vase avatar')}
             draggable={false}
           />
@@ -389,34 +389,56 @@ function Contact() {
           ★ 785 ★
         </span>
         {[
-          [t('电子邮箱', 'Email'), 'yerick785@gmail.com'],
-          ['Telegram', '@erick785'],
-          ['GitHub', 'github.com/erick785'],
-        ].map(([label, text], i) => (
-          <button
-            key={text}
-            onPointerEnter={() => {
-              aim(i)
-              sound('tap')
-            }}
-            onFocus={() => aim(i)}
-            onClick={() => {
-              aim(i)
-              void copy(text)
-            }}
-          >
-            {point === i && <Cut id="manicule-hand" kind="mailHand" />}
-            <small>{label}</small>
-            {text}
-            <span role="status">
-              {result === text && (
-                <b key={impression} className="stamp">
-                  {failed ? t('请手动复制', 'COPY MANUALLY') : t('已复制', 'COPIED')}
-                  {!failed && <em>TX CONFIRMED · 0 GAS</em>}
-                </b>
-              )}
-            </span>
-          </button>
+          [
+            t('电子邮箱', 'Email'),
+            'yerick785@gmail.com',
+            'mailto:yerick785@gmail.com',
+            t('发送邮件', 'Send email'),
+          ],
+          ['Telegram', '@erick785', 'https://t.me/erick785', t('打开 Telegram', 'Open Telegram')],
+          [
+            'GitHub',
+            'github.com/erick785',
+            'https://github.com/erick785',
+            t('打开 GitHub', 'Open GitHub'),
+          ],
+        ].map(([label, text, href, action], i) => (
+          <div className="contactRow" key={text}>
+            <button
+              aria-label={t('复制', 'Copy ') + text}
+              onPointerEnter={() => {
+                aim(i)
+                sound('tap')
+              }}
+              onFocus={() => aim(i)}
+              onClick={() => {
+                aim(i)
+                void copy(text)
+              }}
+            >
+              {point === i && <Cut id="manicule-hand" kind="mailHand" />}
+              <small>{label}</small>
+              {text}
+              <span role="status">
+                {result === text && (
+                  <b key={impression} className="stamp">
+                    {failed ? t('请手动复制', 'COPY MANUALLY') : t('已复制', 'COPIED')}
+                    {!failed && <em>TX CONFIRMED · 0 GAS</em>}
+                  </b>
+                )}
+              </span>
+            </button>
+            <a
+              href={href}
+              target={href.startsWith('https:') ? '_blank' : undefined}
+              rel={href.startsWith('https:') ? 'noopener noreferrer' : undefined}
+              aria-label={action}
+              title={action}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
         ))}
       </div>
     </article>

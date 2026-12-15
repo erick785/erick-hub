@@ -1,4 +1,5 @@
 """Pass the original sheet directory or the 2x2 crypto JPEG, then a proof directory.
+Use --check in place of the source to check existing WebP files and refresh proofs.
 Requires Pillow, numpy and scipy. The printed white borders belong to the artwork.
 """
 from pathlib import Path
@@ -18,7 +19,9 @@ names = [
 ]
 sheets = sorted(src.glob('collage_sprite_sheet_chroma*.jpg'))
 sheets.extend(src.glob('eth_diamond_collage_sprite*.jpg'))
-if src.is_file():
+if str(src) == '--check':
+    names = []
+elif src.is_file():
     sheets = [src]
     names = [('satoshi-bust', 'sol-emblem', 'atom-emblem', 'ton-emblem')]
 for sheet, parts in zip(sheets, names, strict=True):
@@ -47,10 +50,10 @@ for sheet, parts in zip(sheets, names, strict=True):
         im = Image.fromarray(rgba)
         x,y,u,v = im.getbbox()
         im = im.crop((x-2,y-2,u+2,v+2))
-        im.save(out / (name+'.png'), optimize=True)
+        im.save(out / (name+'.webp'), lossless=True, quality=100, method=6, exact=True)
         print(name, im.size)
-assets = [Image.open(file) for file in sorted(out.glob('*.png'))
-          if file.stem not in ('grain', 'wear')]
+assets = [Image.open(file) for file in sorted(out.glob('*.webp'))]
+assert len(assets) == 16, 'Expected 16 cutouts'
 for im in assets:
     r, g, b, a = np.array(im).transpose(2, 0, 1)
     assert not ((a > 0) & (g > np.maximum(r, b))).any(), im.filename

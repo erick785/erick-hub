@@ -1,6 +1,5 @@
 // Each exposure is 1/12 s. At 90 BPM a beat is eight frames.
 export const fps = 12
-export const duration = 10 * fps
 export const cue = {
   paper: 2,
   title: 3,

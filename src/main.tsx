@@ -50,7 +50,7 @@ function Stamps({ toggle }: { toggle: () => void }) {
     </div>
   )
 }
-function route(id = location.hash.slice(1)) {
+function route(id = location.hash.slice(1) || location.pathname.replace(/^\/|\/$/g, '')) {
   return pages.find((p, i) => p === id || i === Number(id)) ?? 'home'
 }
 function App() {

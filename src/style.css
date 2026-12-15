@@ -331,7 +331,7 @@ body,
   position: absolute;
   inset: 0;
   pointer-events: none;
-  mask: url(/assets/collage/portrait-open.png) center / contain no-repeat;
+  mask: url(/assets/collage/portrait-open.webp) center / contain no-repeat;
   background: radial-gradient(#261b1160 0.65px, transparent 0.9px) 0 0/3px 3px;
 }
 .nameplate {
@@ -522,8 +522,8 @@ body,
   position: relative;
 }
 .press .cut {
-  mask: url(/assets/collage/news-scrap.png) center/100% 100%;
-  background: #ede1c4 url(/assets/collage/news-scrap.png) 0 0/225em 192em;
+  mask: url(/assets/collage/news-scrap.webp) center/100% 100%;
+  background: #ede1c4 url(/assets/collage/news-scrap.webp) 0 0/225em 192em;
 }
 .press {
   filter: drop-shadow(1px 3px 1px #31150070);
@@ -686,48 +686,47 @@ body,
       rattle 0.5s 0.25s steps(2) infinite;
   }
 }
-.scrub {
-  height: 310svh;
-}
-.scrub .cover {
-  position: sticky;
-  top: 0;
-}
-.leaf:has(.scrub) .stamps {
-  position: fixed;
-}
-.controls {
-  font: 600 clamp(12px, 1.04vw, 17px) var(--mono);
+.replay {
   position: absolute;
   right: 7%;
   bottom: 4%;
-  display: flex;
-  align-items: center;
-  gap: 0.2em;
-  border-block: 1px solid;
-  rotate: 1deg;
   z-index: 31;
+  padding: 0.24em 0.58em;
+  font: 600 clamp(13px, 1.12vw, 18px)/1.25 var(--mono);
+  color: #492e1b;
+  white-space: nowrap;
+  rotate: -3deg;
+  border-width: 2px;
 }
-.controls button {
-  padding: 0.4em 0.5em;
-  line-height: 1.45;
-  min-width: 2.3em;
+.replay span {
+  font:
+    bold 1.3em/1 Arial,
+    sans-serif;
+  vertical-align: -0.06em;
 }
-.controls button:hover,
-.controls [aria-pressed='true'],
+.replay:before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+.replay:hover {
+  color: var(--red);
+  rotate: -1deg;
+}
+.replay:active {
+  scale: 0.94;
+}
 .sound[aria-pressed='true'] {
   background: var(--red);
   color: var(--cream);
   mix-blend-mode: normal;
 }
 @media (max-aspect-ratio: 1/1), (max-width: 700px) and (orientation: portrait) {
-  .controls {
-    bottom: 1.2%;
-    right: auto;
-    left: 50%;
-    translate: -50% 0;
-    rotate: 0deg;
-    white-space: nowrap;
+  .replay {
+    right: 4%;
+    bottom: 1%;
+    font-size: clamp(11px, 1.58svh, 16px);
+    padding-block: 0.14em;
   }
 }
 .jaw,

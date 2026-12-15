@@ -2,7 +2,7 @@ import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 
-const output = process.argv[2] || 'review/v5'
+const output = process.argv[2] || 'review/v6'
 await mkdir(output, { recursive: true })
 const base = process.env.REVIEW_URL || 'http://127.0.0.1:5318/'
 const b = await chromium.launch({ channel: 'chrome', headless: true })
@@ -52,6 +52,12 @@ async function go(s) {
   await wait(560)
 }
 await p.goto(base)
+const card = await b.newPage({ viewport: { width: 1200, height: 630 } })
+await card.goto(new URL('/og-cover.jpg', base).href)
+const img = card.locator('img')
+assert.deepEqual(await img.evaluate((el) => [el.naturalWidth, el.naturalHeight]), [1200, 630])
+await img.screenshot({ path: output + '/og-cover-check.png' })
+await card.close()
 await wait(7100)
 assert.equal(await p.locator('.cover img[src*="svpchain-dex"]').count(), 0)
 await shot('cover-7s')
@@ -113,7 +119,7 @@ await shot('point')
 await go('.strips button:nth-child(1)')
 await shot('about', true)
 assert.equal(await p.locator('.bioArt .token').count(), 5)
-assert.equal(await p.locator('.bust img[src$="satoshi-bust.png"]').count(), 1)
+assert.equal(await p.locator('.bust img[src$="satoshi-bust.webp"]').count(), 1)
 assert.equal((await p.locator('.inside').textContent()).match(/ERICK YAN/g).length, 1)
 await click('.postmark')
 await wait(530)
@@ -200,7 +206,38 @@ for (let i = 0; i < 3; i++) {
   )
 }
 await wait(400)
-await shot('copied')
+await shot('contact-zh')
+const links = p.locator('.contactRow a')
+assert.equal(await p.locator('a').count(), 3)
+const destinations = [
+  'mailto:yerick785@gmail.com',
+  'https://t.me/erick785',
+  'https://github.com/erick785',
+]
+await p.locator('.address .stamp').waitFor({ state: 'detached' })
+// Exercise pointer targeting without opening a mail client or contacting another host.
+await p.evaluate(() =>
+  document.addEventListener(
+    'click',
+    (e) => {
+      if (e.target.closest('a')) e.preventDefault()
+    },
+    true,
+  ),
+)
+for (const [i, url] of destinations.entries()) {
+  const link = links.nth(i)
+  assert.equal(await link.getAttribute('href'), url)
+  assert.ok(await link.getAttribute('aria-label'))
+  assert.ok(await link.getAttribute('title'))
+  if (i > 0) {
+    assert.equal(await link.getAttribute('target'), '_blank')
+    assert.equal(await link.getAttribute('rel'), 'noopener noreferrer')
+  }
+  await link.click()
+  assert.equal(await p.locator('.address .stamp').count(), 0)
+}
+assert.equal(await p.evaluate(() => navigator.clipboard.readText()), 'github.com/erick785')
 await go('.wordmark')
 await p.setViewportSize({ width: 760, height: 900 })
 await time(9.5)
@@ -215,7 +252,7 @@ await click('.postmark')
 await wait(480)
 await p.setViewportSize({ width: 390, height: 844 })
 await time(9.5)
-await shot('mobile')
+await shot('mobile-cover')
 await checkPostmark()
 await time(6.8)
 await shot('mobile-6.8')

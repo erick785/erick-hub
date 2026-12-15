@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { cue, duration, fps, hits } from './cueSheet'
+import { cue, fps, hits } from './cueSheet'
 import { hinge, pose } from './motion'
 import { sound } from './audio'
 
@@ -10,10 +10,12 @@ declare global {
     __triggerTearPreview?: (sectionId: string, progress: number) => void
   }
 }
-type Mode = 'once' | 'loop' | 'scroll' | 'pause'
+type Mode = 'once' | 'pause'
 export function useSequence() {
   const stage = useRef<HTMLDivElement>(null)
   const frame = useRef(reduced.matches ? cue.hold : 0)
+  // Keep pending seeks separate: the previous RAF may still write its last frame before cleanup.
+  const seek = useRef<number | null>(null)
   const [mode, play] = useState<Mode>(reduced.matches ? 'pause' : 'once')
   const [aim, point] = useState(-1)
   const [lid, flip] = useState({ open: true, start: -1 })
@@ -25,16 +27,11 @@ export function useSequence() {
       previousStep = -1,
       previousReach = -1
     const start = performance.now()
-    const base = frame.current
+    const base = seek.current ?? frame.current
+    seek.current = null
     function draw(now: number) {
       const elapsed = Math.floor(((now - start) * fps) / 1000)
-      let n = base
-      if (mode === 'loop') n = (base + elapsed) % duration
-      if (mode === 'once') n = base + elapsed
-      if (mode === 'scroll')
-        n = Math.floor(
-          (duration * scrollY) / Math.max(1, document.documentElement.scrollHeight - innerHeight),
-        )
+      const n = mode === 'once' ? base + elapsed : base
       const step = lid.start < 0 || reduced.matches ? 6 : Math.floor(((now - lid.start) * fps) / 1000)
       const reach = aim < 0 || reduced.matches ? 0 : elapsed
       if (n !== last || reach !== previousReach || (step !== previousStep && previousStep < 5)) {
@@ -43,9 +40,9 @@ export function useSequence() {
         const exposure = n >= cue.gap && n < cue.flip ? cue.gap : n
         const open = lid.start < 0 ? hinge(n - cue.flip) : lid.open ? hinge(step) : 1 - hinge(step)
         pose(stage.current!, exposure, open, aim, reduced.matches && !manual, reach)
-        if (last !== -1 && last !== n && mode !== 'pause' && mode !== 'scroll') {
+        if (last !== -1 && last !== n && mode !== 'pause') {
           for (const [beat, hit] of hits) {
-            if (n < last ? beat <= n : last < beat && beat <= n) sound(hit)
+            if (last < beat && beat <= n) sound(hit)
           }
         }
         last = frame.current = n
@@ -69,8 +66,8 @@ export function useSequence() {
       window.removeEventListener('resize', refresh)
     }
   }, [mode, lid, aim, manual])
-  function select(next: Mode, at?: number) {
-    if (at !== undefined) frame.current = at
+  function select(next: Mode, at: number) {
+    seek.current = at
     setManual(false)
     if (next !== 'pause') flip({ open: true, start: -1 })
     play(next)
@@ -91,9 +88,13 @@ export function useSequence() {
   }, [])
   function toggle() {
     sound('pop')
-    if (frame.current < cue.hand + 6) frame.current = cue.hold
+    if (frame.current < cue.hand + 6) seek.current = cue.hold
     if (mode !== 'pause') play(reduced.matches ? 'pause' : 'once')
     flip({ open: !lid.open, start: performance.now() })
   }
-  return { stage, mode, point, select, toggle, aim, open: lid.open }
+  function replay() {
+    point(-1)
+    select('once', 0)
+  }
+  return { stage, point, replay, toggle, aim, open: lid.open }
 }

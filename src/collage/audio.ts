@@ -15,7 +15,7 @@ let duck: GainNode
 async function load(c: AudioContext, name: string) {
   try {
     if (!buffers.has(name)) {
-      const file = await fetch('./assets/audio/' + name + '.mp3')
+      const file = await fetch('/assets/audio/' + name + '.mp3')
       if (!file.ok) return
       const buffer = await c.decodeAudioData(await file.arrayBuffer())
       // MP3 ringing can reintroduce a small step at the seam. Pin the
